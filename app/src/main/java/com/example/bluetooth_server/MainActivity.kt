@@ -21,6 +21,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresPermission
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -99,6 +100,7 @@ class MainActivity : ComponentActivity() {
             /////////////// end of Step 7
 
 
+            @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
             override fun onCharacteristicReadRequest(
                 device: BluetoothDevice?,
                 requestId: Int,
@@ -112,6 +114,7 @@ class MainActivity : ComponentActivity() {
             }
 
             //step 12a:
+            @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
             override fun onCharacteristicWriteRequest(
                 d: BluetoothDevice?,
                 requestId: Int,
@@ -178,10 +181,9 @@ class MainActivity : ComponentActivity() {
         } //We will implement the inherited functions one at a time and understand what each one does
         val bluetoothLeAdvertiser = bluetoothAdapter?.getBluetoothLeAdvertiser()
 
-
         // Step 2a
         val requestPermissionLauncher =
-            registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) @androidx.annotation.RequiresPermission(android.Manifest.permission.BLUETOOTH_CONNECT) {
                     isGranted ->
                 if (isGranted.values.all { it }) {
 
@@ -192,7 +194,7 @@ class MainActivity : ComponentActivity() {
 
                     //to show a String UUID: ParcelUuid(UUID.randomUUID()).toString()
                     //Step 10:
-                    val serviceUUID = UUID.fromString("1010281D-1010-1010-8010-10805F9B34FB")
+                    val serviceUUID = UUID.fromString(UUID.randomUUID().toString())
                     val service = BluetoothGattService(serviceUUID,
                         BluetoothGattService.SERVICE_TYPE_PRIMARY )
 
@@ -202,7 +204,7 @@ class MainActivity : ComponentActivity() {
                                     BluetoothGattCharacteristic.PROPERTY_READ or BluetoothGattCharacteristic.PROPERTY_WRITE,
                             BluetoothGattCharacteristic.PERMISSION_READ or BluetoothGattCharacteristic.PERMISSION_WRITE)
                     myCharacteristic.setValue("Hello world!".toByteArray(Charsets.UTF_8))
-                    service?.addCharacteristic(myCharacteristic)
+                    service.addCharacteristic(myCharacteristic)
                     ///////////////// end of Step 10
 
                     gattServer?.addService(service) //this will call onServiceAdded() callback
@@ -293,32 +295,4 @@ class MainActivity : ComponentActivity() {
         ///////////////// end of step 2a
     }
 
-}
-
-@Composable
-fun DisplayLighting(lightingValue: Float, modifier: Modifier = Modifier) {
-
-    Column(modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center
-    ) {
-        Text(
-            text = "The lighting is: $lightingValue",
-            modifier = modifier,
-            fontSize = 20.sp,
-
-            )
-        Icon(painter=painterResource(R.drawable.beach), contentDescription = "a beach")
-        Image(painterResource( R.drawable.beach ),
-            contentDescription = "A picture of ??",
-            modifier=Modifier.fillMaxWidth(0.5f))
-        Button({   } ){
-            Text("Click Me")
-        }
-        Button({   } ){
-            Image(painterResource( R.drawable.beach ),
-                contentDescription = "A picture of ??",
-                modifier=Modifier.fillMaxWidth(0.5f))
-        }
-    }
 }
