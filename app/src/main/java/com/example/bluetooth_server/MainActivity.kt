@@ -12,7 +12,6 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.le.AdvertiseCallback
 import android.bluetooth.le.AdvertiseData
 import android.bluetooth.le.AdvertiseSettings
-import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.os.ParcelUuid
@@ -22,7 +21,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresPermission
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,18 +28,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.algonquincollege.torunse.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -66,7 +59,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         //  Step 1
-        bluetoothManager = getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
+        bluetoothManager = getSystemService(BLUETOOTH_SERVICE) as? BluetoothManager
         if(bluetoothManager != null){
             bluetoothAdapter = bluetoothManager?.adapter
         }
@@ -109,7 +102,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 super.onCharacteristicReadRequest(device, requestId, offset, characteristic)
 
-                //a client is asking for the current value of the charactistic (variable)
+                //a client is asking for the current value of the characteristic (variable)
                 gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, characteristic!!.value)
             }
 
@@ -152,10 +145,6 @@ class MainActivity : ComponentActivity() {
                     //set the server's characteristic value
                     characteristic?.setValue("Got your message")
 
-
-
-
-
                     //notify clients of the change
                     gattServer?.notifyCharacteristicChanged(device, characteristic, true)
 
@@ -183,7 +172,8 @@ class MainActivity : ComponentActivity() {
 
         // Step 2a
         val requestPermissionLauncher =
-            registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) @androidx.annotation.RequiresPermission(android.Manifest.permission.BLUETOOTH_CONNECT) {
+            registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) @RequiresPermission(
+                Manifest.permission.BLUETOOTH_CONNECT) {
                     isGranted ->
                 if (isGranted.values.all { it }) {
 
@@ -233,10 +223,10 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    bluetoothLeAdvertiser?.startAdvertising(settings, advertisingData, advertiseCallback);
+                    bluetoothLeAdvertiser?.startAdvertising(settings, advertisingData, advertiseCallback)
                     //////// end of step 3
                 } else {
-                    val i = 0
+
                     // Explain to the user that the feature is unavailable because the
                     // feature requires a permission that the user has denied. At the
                     // same time, respect the user's decision. Don't link to system
