@@ -40,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.example.bluetooth_server.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -243,6 +242,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     override fun onDestroy() {
         super.onDestroy()
         stopAdvertisingIfNeeded()
@@ -384,6 +384,7 @@ class MainActivity : ComponentActivity() {
         pendingAdvertiseCallback = null
     }
 
+    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     private fun closeGattServer() {
         try {
             gattServer?.close()
@@ -394,3 +395,5 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+//TODO add automated placeholder response to client acknowledging the message was received
