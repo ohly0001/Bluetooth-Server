@@ -265,15 +265,12 @@ class MainActivity : ComponentActivity() {
             perms += Manifest.permission.BLUETOOTH_CONNECT
             perms += Manifest.permission.BLUETOOTH_ADVERTISE
             perms += Manifest.permission.BLUETOOTH_SCAN
-            perms += Manifest.permission.ACCESS_FINE_LOCATION
-            perms += Manifest.permission.ACCESS_COARSE_LOCATION
-            perms += Manifest.permission.INTERNET
         } else {
-            // before Android 12, the BLUETOOTH and BLUETOOTH_ADMIN in manifest are enough at install time
-            // But for older devices where location was required for BLE scanning, you might need ACCESS_FINE_LOCATION.
-            // We'll still request BLUETOOTH (no-op on older) to be safe.
             perms += Manifest.permission.BLUETOOTH
         }
+        perms += Manifest.permission.ACCESS_FINE_LOCATION
+        perms += Manifest.permission.ACCESS_COARSE_LOCATION
+        perms += Manifest.permission.INTERNET
 
         requestPermissionLauncher.launch(perms.toTypedArray())
     }
